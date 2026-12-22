@@ -1,8 +1,17 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Chave de assinatura definitiva: fica fora do projeto. O caminho do arquivo com a senha vem de
+// local.properties (chave.arquivo=...). Sem ela, o APK sai com a chave de depuração, só para testes.
+val chave = Properties().apply {
+    val local = Properties()
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { local.load(it) }
+    local.getProperty("chave.arquivo")?.let { c -> file(c).inputStream().use { load(it) } }
 }
 
 android {
@@ -13,8 +22,8 @@ android {
         applicationId = "com.navegador.offline"
         minSdk = 23
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.3.2"
+        versionCode = 7
+        versionName = "0.3.3"
         ndk { 
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
             // só para testar no emulador: gradle assembleRelease -Pemulador
@@ -22,11 +31,19 @@ android {
         }
     }
 
+    if (!chave.isEmpty) signingConfigs.create("definitiva") {
+        storeFile = file(chave.getProperty("storeFile"))
+        storePassword = chave.getProperty("storePassword")
+        keyAlias = chave.getProperty("keyAlias")
+        keyPassword = chave.getProperty("keyPassword")
+        enableV1Signing = true
+        enableV2Signing = true
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Assinado com a chave de depuração para instalar direto na multimídia (sem Play Store).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (chave.isEmpty) "debug" else "definitiva")
         }
     }
 

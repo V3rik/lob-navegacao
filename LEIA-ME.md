@@ -1,4 +1,4 @@
-# Manual do Lob Navegação — versão 0.3.2
+# Manual do Lob Navegação — versão 0.3.3
 
 App de GPS para a multimídia do carro: mapa 3D offline, **busca de endereço e rota curva a curva sem internet**, velocímetro, limite da via e avisos de **radar, lombada e posto policial** com voz e beep.
 
@@ -60,7 +60,7 @@ App de GPS para a multimídia do carro: mapa 3D offline, **busca de endereço e 
 
 ## Como instalar na multimídia
 
-1. Copie `APK\LobNavegacao-0.3.2.apk` para um pendrive. Ele instala por cima da versão anterior sem perder o mapa.
+1. Copie `APK\LobNavegacao-0.3.3.apk` para um pendrive. Ele instala por cima da 0.3.3 ou mais nova sem perder o mapa. Vindo da 0.3.2 ou mais antiga, desinstale antes (a assinatura mudou) e baixe o mapa de novo.
 2. Na multimídia, abra o gerenciador de arquivos e toque no APK. Se pedir, permita "instalar de fontes desconhecidas".
 3. Abra o **Lob Navegação** e permita a **localização** (e o acesso a arquivos, se pedir).
 

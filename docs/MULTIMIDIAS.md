@@ -60,5 +60,5 @@ Conferidas no **emulador** (Android 10), com viagem simulada:
 - `main` tem sempre a versão que funciona. Cada mudança nasce em um ramo próprio (`corrige-voz`, `tela-em-pe`).
 - **Não criar um ramo por marca de multimídia:** eles se separam e cada correção teria de ser feita várias vezes.
 - Cada versão pronta vira uma **Release** com o APK. O `versionCode` sempre aumenta, para instalar por cima sem perder o mapa.
-- Todas as versões precisam da **mesma chave de assinatura**. Hoje o APK usa a chave de depuração do computador onde foi compilado. Antes de distribuir para outras pessoas, é preciso criar uma chave própria e guardar uma cópia segura fora do GitHub.
+- Todas as versões precisam da **mesma chave de assinatura**. Desde a 0.3.3 o app usa uma chave própria, guardada fora do GitHub. Quem compilar sem ela gera um APK de teste, com a chave de depuração, que não instala por cima do oficial.
 - Os mapas ficam em [outro repositório](https://github.com/V3rik/navegador-offline-mapas) e são atualizados sem mexer no app.
