@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+# pesados: mapas (22 GB) e APKs ficam nas Releases
+mapas/
+APK/
+ferramentas/bin/
+ferramentas/local.sh
+__pycache__/
+*.jks
+*.keystore

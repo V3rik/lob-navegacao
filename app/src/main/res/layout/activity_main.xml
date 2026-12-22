@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F1522">
+
+    <org.maplibre.android.maps.MapView
+        android:id="@+id/mapView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Carro desenhado por cima do mapa quando a câmera segue o carro (o mapa não precisa redesenhar o carro) -->
+    <ImageView
+        android:id="@+id/carOverlay"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <!-- Cartão da rua atual (canto superior esquerdo) -->
+    <LinearLayout
+        android:id="@+id/streetCard"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="12dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <FrameLayout
+                android:id="@+id/streetIconBox"
+                android:layout_width="52dp"
+                android:layout_height="52dp">
+
+                <ImageView
+                    android:id="@+id/streetIcon"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_arrow_up" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/streetName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Procurando GPS…"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/streetSub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Modo livre · avisos de radar ativos"
+                    android:textColor="#D8E6FF"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Status: relógio, GPS, internet (canto superior direito) -->
+    <LinearLayout
+        android:id="@+id/statusPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="7dp">
+
+        <TextView
+            android:id="@+id/clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--:--"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/gpsStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="GPS"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/netStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="● Offline"
+            android:textColor="#1D9E75"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Rodízio de São Paulo (vermelho, abaixo do status) -->
+    <LinearLayout
+        android:id="@+id/rodizioCard"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="58dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/rodizioTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/rodizioSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#FFE9E9"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Aviso de radar / lombada / polícia (abaixo do status, sem nada por cima) -->
+    <LinearLayout
+        android:id="@+id/alertCard"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="58dp"
+        android:layout_marginEnd="12dp"
+        android:alpha="0"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/alertIconBox"
+                android:layout_width="44dp"
+                android:layout_height="44dp">
+
+                <ImageView
+                    android:id="@+id/alertIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_radar" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/alertTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Radar"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/alertDist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="em 300 m"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/alertBarBg"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="10dp">
+
+            <View
+                android:id="@+id/alertBar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Velocímetro + placa de limite (canto inferior esquerdo) -->
+    <FrameLayout
+        android:layout_width="130dp"
+        android:layout_height="130dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="12dp"
+        android:layout_marginBottom="14dp">
+
+        <com.navegador.offline.SpeedView
+            android:id="@+id/speedView"
+            android:layout_width="116dp"
+            android:layout_height="116dp"
+            android:layout_gravity="bottom|start" />
+
+        <TextView
+            android:id="@+id/limitBadge"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="top|end"
+            android:gravity="center"
+            android:text="--"
+            android:textColor="#1C1C1C"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <!-- Botões laterais (canto inferior direito, longe dos avisos) -->
+    <LinearLayout
+        android:id="@+id/sideButtons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <ImageButton android:id="@+id/btnSearch" style="@style/BotaoLateral" android:src="@drawable/ic_search" android:contentDescription="Buscar endereço" />
+        <ImageButton android:id="@+id/btnCenter" style="@style/BotaoLateral" android:src="@drawable/ic_center" android:contentDescription="Centralizar" />
+        <TextView android:id="@+id/btn3d" style="@style/BotaoLateral" android:gravity="center" android:text="2D" android:textSize="15sp" android:textStyle="bold" />
+        <ImageButton android:id="@+id/btnNight" style="@style/BotaoLateral" android:src="@drawable/ic_moon" android:contentDescription="Modo noturno" />
+        <ImageButton android:id="@+id/btnSound" style="@style/BotaoLateral" android:src="@drawable/ic_volume" android:contentDescription="Voz e beep" />
+        <ImageButton android:id="@+id/btnMark" style="@style/BotaoLateral" android:src="@drawable/ic_pin_add" android:contentDescription="Marcar alerta" />
+        <ImageButton android:id="@+id/btnMenu" style="@style/BotaoLateral" android:src="@drawable/ic_menu" android:contentDescription="Menu" />
+    </LinearLayout>
+
+    <!-- Legenda da voz (centro inferior) -->
+    <TextView
+        android:id="@+id/caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="22dp"
+        android:alpha="0"
+        android:maxWidth="460dp"
+        android:paddingStart="16dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="9dp"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/attribution"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="3dp"
+        android:alpha="0.75"
+        android:text="© OpenStreetMap · Protomaps"
+        android:textSize="9sp" />
+
+    <!-- Escolha do tipo de alerta para marcar -->
+    <LinearLayout
+        android:id="@+id/markPanel"
+        android:layout_width="190dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="74dp"
+        android:layout_marginBottom="70dp"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="6dp" android:text="Marcar aqui:" android:textSize="13sp" android:id="@+id/markTitle" />
+        <TextView android:id="@+id/markRadar" style="@style/ItemMenu" android:text="Radar" />
+        <TextView android:id="@+id/markBump" style="@style/ItemMenu" android:text="Lombada" />
+        <TextView android:id="@+id/markPolice" style="@style/ItemMenu" android:text="Posto policial" />
+    </LinearLayout>
+
+    <!-- Menu: sincronizar, simulação, arquivo do mapa -->
+    <ScrollView
+        android:id="@+id/menuPanel"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="74dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="14dp"
+        android:padding="10dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView android:id="@+id/menuInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="6dp" android:textSize="13sp" />
+        <TextView android:id="@+id/menuSync" style="@style/ItemMenu" android:text="Sincronizar radares agora" />
+        <TextView android:id="@+id/menuSim" style="@style/ItemMenu" android:text="Iniciar simulação de viagem" />
+        <TextView android:id="@+id/menuLink" style="@style/ItemMenu" android:text="Baixar mapa do estado" />
+        <TextView android:id="@+id/menuPlaca" style="@style/ItemMenu" android:text="Placa do carro (rodízio)" />
+        <TextView android:id="@+id/menuFundo" style="@style/ItemMenu" android:text="Avisos em segundo plano" />
+        <TextView android:id="@+id/menuVoz" style="@style/ItemMenu" android:text="Voz" />
+        <TextView android:id="@+id/menuMap" style="@style/ItemMenu" android:text="Carregar arquivo do mapa" />
+        <TextView android:id="@+id/menuClose" style="@style/ItemMenu" android:text="Fechar" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Tela inicial quando ainda não há mapa -->
+    <LinearLayout
+        android:id="@+id/setupPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#E60B1222"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Falta o arquivo do mapa"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/setupText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:maxWidth="560dp"
+            android:textColor="#C8D4EA"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/setupProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textColor="#5AA8FF"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/setupLink"
+            style="@style/BotaoGrande"
+            android:layout_marginTop="20dp"
+            android:text="Baixar mapa do meu estado" />
+
+        <TextView
+            android:id="@+id/setupPick"
+            style="@style/BotaoGrande"
+            android:layout_marginTop="10dp"
+            android:background="#33FFFFFF"
+            android:text="Escolher arquivo .pmtiles" />
+
+        <TextView
+            android:id="@+id/setupSkip"
+            style="@style/BotaoGrande"
+            android:layout_marginTop="10dp"
+            android:background="#00000000"
+            android:text="Continuar só com os avisos de radar" />
+    </LinearLayout>
+
+    <!-- Cartão da rota escolhida (centro inferior) -->
+    <LinearLayout
+        android:id="@+id/routePanel"
+        android:layout_width="440dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/routeTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/routeInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/routeGo"
+                style="@style/BotaoGrande"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:text="Iniciar" />
+
+            <TextView
+                android:id="@+id/routeSave"
+                style="@style/BotaoGrande"
+                android:layout_width="0dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="#33808080"
+                android:minWidth="0dp"
+                android:text="★ Salvar" />
+
+            <TextView
+                android:id="@+id/routeCancel"
+                style="@style/BotaoGrande"
+                android:layout_width="0dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="#33808080"
+                android:minWidth="0dp"
+                android:text="Cancelar" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Busca de endereço (lado esquerdo) -->
+    <LinearLayout
+        android:id="@+id/searchPanel"
+        android:layout_width="480dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:layout_margin="12dp"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/searchField"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:hint="Para onde? Rua, número, bairro, cidade…"
+                android:imeOptions="actionSearch|flagNoExtractUi"
+                android:inputType="text|textCapSentences"
+                android:paddingStart="12dp"
+                android:singleLine="true"
+                android:textSize="18sp" />
+
+            <ImageButton
+                android:id="@+id/searchClose"
+                style="@style/BotaoLateral"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:contentDescription="Fechar busca"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/searchMsg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingStart="4dp"
+            android:textSize="14sp" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="4dp">
+
+            <LinearLayout
+                android:id="@+id/searchResults"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- Mensagem rápida (centro) -->
+    <TextView
+        android:id="@+id/toast"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:alpha="0"
+        android:paddingStart="18dp"
+        android:paddingTop="11dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="11dp"
+        android:textSize="15sp" />
+
+</FrameLayout>
