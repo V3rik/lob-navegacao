@@ -104,4 +104,6 @@ Rota que evita o rodízio, abrir ao ligar o carro, postos de combustível no cam
 
 ## Créditos e licenças
 
+O código do Lob Navegação usa a licença [GPL 3](LICENSE): você pode usar, modificar e distribuir, desde que ofereça o código-fonte sob a mesma licença.
+
 Dados © colaboradores do OpenStreetMap. A lista completa está em [Licenças](docs/LICENCAS.md).

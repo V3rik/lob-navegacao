@@ -10,4 +10,4 @@
 | [Voz Cadu (Piper)](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/cadu/medium) | Voz em português | Dados de treino CC0 |
 | Noto Sans | Letras do mapa | SIL OFL 1.1 |
 
-**Atenção:** por causa do espeak-ng, quem distribuir o APK precisa oferecer também o código-fonte do app, sob termos compatíveis com a GPL 3. O código próprio do Lob Navegação ainda não tem uma licença definida.
+**Atenção:** por causa do espeak-ng, quem distribuir o APK precisa oferecer também o código-fonte do app, sob termos compatíveis com a GPL 3. Por isso o código próprio do Lob Navegação também usa a [GPL 3](../LICENSE).
